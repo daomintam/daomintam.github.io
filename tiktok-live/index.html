@@ -4,32 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>List người tap TikTok LIVE</title>
+<script>
+  try {
+    if (localStorage.getItem('tiktok-live-theme') === 'dark') {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  } catch {}
+</script>
 <style>
-  body { font-family: system-ui, sans-serif; margin: 0; background: #111; color: #eee; }
-  .wrap { max-width: 820px; margin: 0 auto; padding: 20px 16px 40px; }
-  h1 { font-size: 20px; margin: 8px 0 16px; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  input { flex: 1 1 320px; padding: 12px; font-size: 16px; border-radius: 10px; border: 1px solid #444; background: #1c1c1c; color: #eee; }
-  button { padding: 12px 20px; font-size: 16px; border-radius: 10px; border: 0; cursor: pointer; }
-  #check { background: #fe2c55; color: #fff; font-weight: 600; }
-  #stop { background: #333; color: #eee; }
-  .status { margin: 14px 0; color: #9be15d; min-height: 20px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
-  .card { background: #1c1c1c; border: 1px solid #333; border-radius: 12px; padding: 12px; }
-  .card .label { font-size: 13px; color: #aaa; }
-  .card .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
-  table { width: 100%; border-collapse: collapse; background: #1c1c1c; border-radius: 12px; overflow: hidden; }
-  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #2c2c2c; }
-  th { color: #aaa; font-size: 13px; }
-  td.count { text-align: right; font-weight: 700; }
-  .recent { margin-top: 16px; color: #bbb; font-size: 14px; line-height: 1.7; }
-  .hint { color: #888; font-size: 13px; margin-top: 10px; }
+  :root {
+    color-scheme: light;
+    --bg: #f6f5fb; --surface: #fff; --soft: #f2eff9; --line: #e4e0ee;
+    --text: #211a30; --muted: #615970; --accent: #6740be;
+    --glow: #ede3ff; --shadow: 0 8px 32px #36245b0b;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #14101d; --surface: #211a2d; --soft: #2b223a; --line: #3b304b;
+    --text: #f4efff; --muted: #c0b4d1; --accent: #c6a8ff;
+    --glow: #302049; --shadow: 0 8px 32px #0003;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: system-ui, sans-serif; color: var(--text); background: radial-gradient(ellipse at top left, var(--glow), transparent 38rem), var(--bg); }
+  .wrap { width: min(1120px, 100% - 32px); margin: auto; padding: clamp(24px, 6vw, 64px) 0; }
+  header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 28px; }
+  h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.1; letter-spacing: -.045em; margin: 0 0 12px; }
+  h2 { font-size: 17px; margin: 0; padding: 18px; }
+  .status { margin: 0; color: var(--muted); font-size: 14px; }
+  #theme { flex: none; width: 48px; height: 48px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: 25px; cursor: pointer; box-shadow: var(--shadow); }
+  #theme:hover { background: var(--soft); }
+  #theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .cards, .details { display: grid; gap: 14px; }
+  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+  .details { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+  .card, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+  .card { padding: clamp(12px, 2vw, 20px); }
+  .card:first-child { background: var(--soft); }
+  .label { font-size: 13px; color: var(--muted); }
+  .value { font-size: clamp(22px, 3vw, 34px); font-weight: 750; margin-top: 6px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .table-scroll { overflow-x: auto; border-radius: 0 0 18px 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 11px 14px; text-align: left; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  th { color: var(--muted); background: var(--soft); font-size: 12px; }
+  th:last-child, td.count { text-align: right; white-space: nowrap; }
+  td.count { font-weight: 750; font-variant-numeric: tabular-nums; }
+  tbody td:nth-child(2) { color: var(--accent); font-weight: 650; }
+  tbody tr:nth-child(-n+3) td:first-child:not([colspan]) { color: var(--accent); font-weight: 750; }
+  .recent { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .recent > div, .recent:empty::before { display: block; padding: 11px 18px; border-top: 1px solid var(--line); }
+  .recent:empty::before { content: 'Chưa có lượt tap gần đây.'; }
+  @media (max-width: 740px) {
+    .details { grid-template-columns: minmax(0, 1fr); }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    th, td { padding-inline: 9px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>List người tap tay TikTok LIVE</h1>
-  <div class="status" id="status">Đang tải kết quả LIVE…</div>
+<main class="wrap">
+  <header>
+    <div>
+      <h1>Bảng xếp hạng tap TikTok LIVE</h1>
+      <p class="status" id="status" role="status">Đang tải kết quả LIVE…</p>
+    </div>
+    <button id="theme" type="button" aria-label="Bật giao diện tối" title="Bật giao diện tối"><span aria-hidden="true">☾</span></button>
+  </header>
 
   <div class="cards">
     <div class="card"><div class="label">Phiên live</div><div class="value" id="session">-</div></div>
@@ -38,16 +77,42 @@
     <div class="card"><div class="label">Tap ghi nhận được</div><div class="value" id="counted">0</div></div>
   </div>
 
-  <table>
-    <thead><tr><th>#</th><th>Người tap</th><th>Tên hiển thị</th><th style="text-align:right">Số tap</th></tr></thead>
-    <tbody id="rows"><tr><td colspan="4">Đang chờ dữ liệu…</td></tr></tbody>
-  </table>
-
-  <div class="recent" id="recent"></div>
-</div>
+  <div class="details">
+    <section class="panel" aria-labelledby="ranking">
+      <h2 id="ranking">Người tap nhiều nhất</h2>
+      <div class="table-scroll">
+        <table aria-labelledby="ranking">
+          <thead><tr><th scope="col">#</th><th scope="col">Người tap</th><th scope="col">Tên hiển thị</th><th scope="col">Số tap</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="4">Đang chờ dữ liệu…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="activity">
+      <h2 id="activity">Lượt tap gần đây</h2>
+      <div class="recent" id="recent"></div>
+    </section>
+  </div>
+</main>
 <script>
   const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
   const $ = (id) => document.getElementById(id);
+  const themeButton = $('theme');
+  const page = document.documentElement;
+
+  function updateThemeButton() {
+    const dark = page.dataset.theme === 'dark';
+    const label = dark ? 'Bật giao diện sáng' : 'Bật giao diện tối';
+    themeButton.firstElementChild.textContent = dark ? '☀' : '☾';
+    themeButton.title = label;
+    themeButton.setAttribute('aria-label', label);
+  }
+
+  themeButton.addEventListener('click', () => {
+    page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('tiktok-live-theme', page.dataset.theme); } catch {}
+    updateThemeButton();
+  });
+  updateThemeButton();
 
   function render(s) {
     $('status').textContent = s.sessionNo ? 'Đang hiển thị kết quả từ máy theo dõi' : 'Chưa có phiên LIVE';
