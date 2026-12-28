@@ -38,27 +38,26 @@
   .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .date-choices { flex-wrap: nowrap; overflow-x: auto; padding: 3px; }
   .date-choices button { flex: none; }
-  #session { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #session button { display: grid; gap: 4px; align-content: center; text-align: left; min-height: 66px; }
+  #session { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #session button { display: grid; gap: 5px; align-content: center; text-align: left; min-height: 86px; padding: 12px 14px; border-radius: 16px; box-shadow: var(--shadow); }
+  #session button > span:first-child { font-size: 16px; font-weight: 750; }
+  #session button[data-value=""] { grid-column: 1 / -1; justify-self: start; min-height: 40px; padding: 8px 13px; border-radius: 999px; box-shadow: none; }
+  .summary { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .summary strong { color: var(--text); font-variant-numeric: tabular-nums; }
   .tab-meta { display: flex; gap: 5px; align-items: center; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
   .live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ce4053; }
   .live-dot[data-live="true"] { background: #26974c; }
   @media (max-width: 390px) {
-    #session button { padding-inline: 7px; }
+    #session button { padding-inline: 10px; }
     .tab-meta { font-size: 10px; }
   }
   .tap-time { display: inline-block; margin-right: 8px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #theme { flex: none; width: 48px; height: 48px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: 25px; cursor: pointer; box-shadow: var(--shadow); }
   #theme:hover { background: var(--soft); }
   #theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .cards, .details { display: grid; gap: 14px; }
-  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+  .details { display: grid; gap: 14px; }
   .details { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
-  .card, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
-  .card { padding: clamp(12px, 2vw, 20px); }
-  .card:first-child { background: var(--soft); }
-  .label { font-size: 13px; color: var(--muted); }
-  .value { font-size: clamp(22px, 3vw, 34px); font-weight: 750; margin-top: 6px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
   .table-scroll { overflow-x: auto; border-radius: 0 0 18px 18px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { padding: 11px 14px; text-align: left; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
@@ -72,7 +71,6 @@
   .recent:empty::before { content: 'Chưa có lượt tap gần đây.'; }
   @media (max-width: 740px) {
     .details { grid-template-columns: minmax(0, 1fr); }
-    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     th, td { padding-inline: 9px; }
   }
 </style>
@@ -94,11 +92,10 @@
       <button type="button" data-value="2" aria-pressed="false"><span>Phiên 2</span><span class="tab-meta">@3ce_vietnam</span><span class="tab-meta"><span class="live-dot" aria-hidden="true" id="dot2"></span><span id="live2">Đang kiểm tra</span></span></button>
     </div>
   </div>
-  <div class="cards">
-    <div class="card"><div class="label">Tap ghi nhận</div><div class="value" id="counted">0</div></div>
-    <div class="card"><div class="label">Số người đã tap</div><div class="value" id="tapperCount">0</div></div>
-  </div>
-
+  <p class="summary">
+    <span><strong id="counted">0</strong> lượt tap</span>
+    <span><strong id="tapperCount">0</strong> người đã tap</span>
+  </p>
   <div class="details">
     <section class="panel" aria-labelledby="ranking">
       <h2 id="ranking">Người tap nhiều nhất</h2>
