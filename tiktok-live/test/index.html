@@ -75,7 +75,7 @@
 
   <div class="filters">
     <label>Khoảng thời gian <select id="session">
-      <option value="">Tổng trong ngày</option>
+      <option value="">Tổng hai phiên thử</option>
       <option value="1">Phiên 1 · @lorealparis_vn</option>
       <option value="2">Phiên 2 · @3ce_vietnam</option>
     </select></label>
@@ -123,7 +123,7 @@
   updateThemeButton();
 
   function render(s) {
-    $('status').textContent = 'Kết quả đo thực tế trong 45 giây · Dữ liệu thử';
+    $('status').textContent = s.status;
     $('tapperCount').textContent = fmt(s.tapperCount);
     $('counted').textContent = fmt(s.counted);
 
@@ -158,15 +158,21 @@
     });
   }
 
-  function refresh() {
-    const morning = $('session').value === '1';
-    render({
-      dates: [],
-      counted: morning ? 0 : 68,
-      tapperCount: morning ? 0 : 1,
-      rows: morning ? [] : [{ username: 'đã ẩn', nickname: '', count: 68 }],
-      recent: morning ? [] : ['@3ce_vietnam · 6 sự kiện like, 68 tap'],
-    });
+  let requestId = 0;
+  async function refresh() {
+    const id = ++requestId;
+    const url = new URL('https://responding-resolved-madrid-folding.trycloudflare.com/snapshot');
+    url.searchParams.set('session', $('session').value);
+    try {
+      const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw new Error('Feed unavailable');
+      const data = await response.json();
+      if (id === requestId) render(data);
+    } catch {
+      if (id === requestId) $('status').textContent = 'Mất kết nối với bộ đếm thử. Đang thử lại…';
+    } finally {
+      if (id === requestId) setTimeout(() => { if (id === requestId) refresh(); }, 3000);
+    }
   }
   $('session').addEventListener('change', refresh);
   refresh();
