@@ -38,6 +38,15 @@
   .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .date-choices { flex-wrap: nowrap; overflow-x: auto; padding: 3px; }
   .date-choices button { flex: none; }
+  #session { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #session button { display: grid; gap: 4px; align-content: center; text-align: left; min-height: 66px; }
+  .tab-meta { display: flex; gap: 5px; align-items: center; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+  .live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ce4053; }
+  .live-dot[data-live="true"] { background: #26974c; }
+  @media (max-width: 390px) {
+    #session button { padding-inline: 7px; }
+    .tab-meta { font-size: 10px; }
+  }
   .tap-time { display: inline-block; margin-right: 8px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #theme { flex: none; width: 48px; height: 48px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: 25px; cursor: pointer; box-shadow: var(--shadow); }
   #theme:hover { background: var(--soft); }
@@ -82,8 +91,8 @@
     <div class="choices date-choices" id="date" role="group" aria-label="Ngày theo giờ Việt Nam"><button type="button" data-value="" aria-pressed="true">Hôm nay</button></div>
     <div class="choices" id="session" role="group" aria-label="Chọn phiên">
       <button type="button" data-value="" aria-pressed="true">Tổng trong ngày</button>
-      <button type="button" data-value="1" aria-pressed="false">Phiên 1 · 07:00–12:30</button>
-      <button type="button" data-value="2" aria-pressed="false">Phiên 2 · 12:30–17:00</button>
+      <button type="button" data-value="1" aria-pressed="false"><span>Phiên 1</span><span class="tab-meta">07:00–12:30</span><span class="tab-meta"><span class="live-dot" aria-hidden="true" id="dot1"></span><span id="live1">Đang kiểm tra</span></span></button>
+      <button type="button" data-value="2" aria-pressed="false"><span>Phiên 2</span><span class="tab-meta">12:30–17:00</span><span class="tab-meta"><span class="live-dot" aria-hidden="true" id="dot2"></span><span id="live2">Đang kiểm tra</span></span></button>
     </div>
   </div>
   <div class="cards">
@@ -128,7 +137,15 @@
   });
   updateThemeButton();
 
+  function showLive(session, live) {
+    const dot = $('dot' + session);
+    dot.dataset.live = String(live);
+    $('live' + session).textContent = live == null ? 'Mất kết nối' : live ? 'Đang LIVE' : 'Không LIVE';
+  }
+
   function render(s) {
+    showLive(1, s.connected && s.activeSession === 1);
+    showLive(2, s.connected && s.activeSession === 2);
     const status = s.date !== s.today ? 'Đang xem lịch sử' :
       !s.activeSession ? 'Ngoài giờ theo dõi' :
       s.connected ? 'Đang ghi nhận phiên ' + s.activeSession : 'Đang chờ @charming.fox71 LIVE';
@@ -219,7 +236,11 @@
       const data = await response.json();
       if (id === requestId) render(data);
     } catch {
-      if (id === requestId) $('status').textContent = 'Mất kết nối với máy theo dõi. Đang thử lại…';
+      if (id === requestId) {
+        showLive(1, null);
+        showLive(2, null);
+        $('status').textContent = 'Mất kết nối với máy theo dõi. Đang thử lại…';
+      }
     } finally {
       if (id === requestId) setTimeout(() => { if (id === requestId) refresh(); }, 3000);
     }

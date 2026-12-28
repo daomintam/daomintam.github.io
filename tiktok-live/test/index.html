@@ -38,6 +38,15 @@
   .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .date-choices { flex-wrap: nowrap; overflow-x: auto; padding: 3px; }
   .date-choices button { flex: none; }
+  #session { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #session button { display: grid; gap: 4px; align-content: center; text-align: left; min-height: 66px; }
+  .tab-meta { display: flex; gap: 5px; align-items: center; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+  .live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ce4053; }
+  .live-dot[data-live="true"] { background: #26974c; }
+  @media (max-width: 390px) {
+    #session button { padding-inline: 7px; }
+    .tab-meta { font-size: 10px; }
+  }
   .tap-time { display: inline-block; margin-right: 8px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #theme { flex: none; width: 48px; height: 48px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: 25px; cursor: pointer; box-shadow: var(--shadow); }
   #theme:hover { background: var(--soft); }
@@ -81,8 +90,8 @@
   <div class="filters">
     <div class="choices" id="session" role="group" aria-label="Chọn phiên">
       <button type="button" data-value="" aria-pressed="true">Tổng hai phiên thử</button>
-      <button type="button" data-value="1" aria-pressed="false">Phiên 1 · @lorealparis_vn</button>
-      <button type="button" data-value="2" aria-pressed="false">Phiên 2 · @3ce_vietnam</button>
+      <button type="button" data-value="1" aria-pressed="false"><span>Phiên 1</span><span class="tab-meta">@lorealparis_vn</span><span class="tab-meta"><span class="live-dot" aria-hidden="true" id="dot1"></span><span id="live1">Đang kiểm tra</span></span></button>
+      <button type="button" data-value="2" aria-pressed="false"><span>Phiên 2</span><span class="tab-meta">@3ce_vietnam</span><span class="tab-meta"><span class="live-dot" aria-hidden="true" id="dot2"></span><span id="live2">Đang kiểm tra</span></span></button>
     </div>
   </div>
   <div class="cards">
@@ -127,7 +136,19 @@
   });
   updateThemeButton();
 
+  function showLive(session, live) {
+    const dot = $('dot' + session);
+    dot.dataset.live = String(live);
+    $('live' + session).textContent = live == null ? 'Mất kết nối' : live ? 'Đang LIVE' : 'Không LIVE';
+  }
+
   function render(s) {
+    // The test feed reports the connection once per selected channel.
+    for (const [index, handle] of ['lorealparis_vn', '3ce_vietnam'].entries()) {
+      if (s.status.includes('@' + handle + ' · ')) {
+        showLive(index + 1, s.status.includes('@' + handle + ' · đang nghe LIVE'));
+      }
+    }
     $('status').textContent = s.status;
     $('tapperCount').textContent = fmt(s.tapperCount);
     $('counted').textContent = fmt(s.counted);
@@ -197,9 +218,19 @@
       const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error('Feed unavailable');
       const data = await response.json();
+      if (filters.session && id === requestId) {
+        const all = new URL(url);
+        all.searchParams.delete('session');
+        const state = await fetch(all, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+        if (state.ok) data.status = (await state.json()).status;
+      }
       if (id === requestId) render(data);
     } catch {
-      if (id === requestId) $('status').textContent = 'Mất kết nối với bộ đếm thử. Đang thử lại…';
+      if (id === requestId) {
+        showLive(1, null);
+        showLive(2, null);
+        $('status').textContent = 'Mất kết nối với bộ đếm thử. Đang thử lại…';
+      }
     } finally {
       if (id === requestId) setTimeout(() => { if (id === requestId) refresh(); }, 3000);
     }
