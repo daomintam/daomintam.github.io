@@ -31,6 +31,9 @@
   h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.1; letter-spacing: -.045em; margin: 0 0 12px; }
   h2 { font-size: 17px; margin: 0; padding: 18px; }
   .status { margin: 0; color: var(--muted); font-size: 14px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .filters label { flex: 1 1 180px; font-size: 13px; color: var(--muted); }
+  .filters select { display: block; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
   #theme { flex: none; width: 48px; height: 48px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: 25px; cursor: pointer; box-shadow: var(--shadow); }
   #theme:hover { background: var(--soft); }
   #theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -70,11 +73,17 @@
     <button id="theme" type="button" aria-label="Bật giao diện tối" title="Bật giao diện tối"><span aria-hidden="true">☾</span></button>
   </header>
 
+  <div class="filters">
+    <label>Ngày theo giờ Việt Nam <select id="date"><option value="">Hôm nay</option></select></label>
+    <label>Khoảng thời gian <select id="session">
+      <option value="">Tổng trong ngày</option>
+      <option value="1">Phiên 1 · 07:00–12:30</option>
+      <option value="2">Phiên 2 · 12:30–17:00</option>
+    </select></label>
+  </div>
   <div class="cards">
-    <div class="card"><div class="label">Phiên live</div><div class="value" id="session">-</div></div>
-    <div class="card"><div class="label">Tổng tap của phòng</div><div class="value" id="roomTotal">0</div></div>
+    <div class="card"><div class="label">Tap ghi nhận</div><div class="value" id="counted">0</div></div>
     <div class="card"><div class="label">Số người đã tap</div><div class="value" id="tapperCount">0</div></div>
-    <div class="card"><div class="label">Tap ghi nhận được</div><div class="value" id="counted">0</div></div>
   </div>
 
   <div class="details">
@@ -115,9 +124,19 @@
   updateThemeButton();
 
   function render(s) {
-    $('status').textContent = s.sessionNo ? 'Đang hiển thị kết quả từ máy theo dõi' : 'Chưa có phiên LIVE';
-    $('session').textContent = s.sessionNo ? '#' + s.sessionNo : '-';
-    $('roomTotal').textContent = fmt(s.roomTotal);
+    const status = s.date !== s.today ? 'Đang xem lịch sử' :
+      !s.activeSession ? 'Ngoài giờ theo dõi' :
+      s.connected ? 'Đang ghi nhận phiên ' + s.activeSession : 'Đang chờ @charming.fox71 LIVE';
+    $('status').textContent = status;
+    const dateSelect = $('date');
+    if (dateSelect.dataset.dates !== s.dates.join(',')) {
+      const selected = dateSelect.value;
+      dateSelect.replaceChildren(new Option('Hôm nay', ''), ...s.dates.map(date =>
+        new Option(date.split('-').reverse().join('/'), date)
+      ));
+      dateSelect.dataset.dates = s.dates.join(',');
+      dateSelect.value = selected;
+    }
     $('tapperCount').textContent = fmt(s.tapperCount);
     $('counted').textContent = fmt(s.counted);
 
@@ -152,17 +171,25 @@
     });
   }
 
+  let requestId = 0;
   async function refresh() {
+    const id = ++requestId;
     try {
-      const response = await fetch('https://proc-kde-processor-accessing.trycloudflare.com/snapshot', { cache: 'no-store' });
+      const url = new URL('https://sleeps-indication-mariah-adventures.trycloudflare.com/snapshot');
+      url.searchParams.set('date', $('date').value);
+      url.searchParams.set('session', $('session').value);
+      const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error('Feed unavailable');
-      render(await response.json());
+      const data = await response.json();
+      if (id === requestId) render(data);
     } catch {
-      $('status').textContent = 'Mất kết nối với máy theo dõi. Đang thử lại…';
+      if (id === requestId) $('status').textContent = 'Mất kết nối với máy theo dõi. Đang thử lại…';
     } finally {
-      setTimeout(refresh, 3000);
+      if (id === requestId) setTimeout(() => { if (id === requestId) refresh(); }, 3000);
     }
   }
+  $('date').addEventListener('change', refresh);
+  $('session').addEventListener('change', refresh);
   refresh();
 </script>
 </body>
