@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>List người tap TikTok LIVE</title>
+<title>Bảng tap LIVE · TikTok</title>
 <script>
   try {
     if (localStorage.getItem('tiktok-live-theme') === 'dark') {
@@ -16,26 +16,35 @@
     color-scheme: light;
     --bg: #f7f7f8; --surface: #fff; --soft: #fff0f3; --line: #e4e4e8;
     --text: #16161b; --muted: #595962; --accent: #b81745;
-    --cyan: #008482; --glow: #e2f7f6; --shadow: 0 8px 24px #15151b0a;
+    --cyan: #008482; --shadow: 0 8px 24px #15151b0a;
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #0d0d0f; --surface: #17171b; --soft: #2a1921; --line: #35353c;
     --text: #f7f7fa; --muted: #bdbdc7; --accent: #ff7598;
-    --cyan: #4de0da; --glow: #142427; --shadow: 0 8px 24px #0004;
+    --cyan: #4de0da; --shadow: 0 8px 24px #0004;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; font-family: system-ui, sans-serif; color: var(--text); background: radial-gradient(ellipse at top left, var(--glow), transparent 38rem), var(--bg); }
-  .wrap { width: min(1120px, 100% - 32px); margin: auto; padding: clamp(24px, 6vw, 64px) 0; }
-  header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 28px; }
-  h1 { font-size: clamp(30px, 5vw, 52px); font-weight: 850; line-height: 1.1; letter-spacing: -.045em; margin: 0 0 12px; }
-  h1::before { content: ''; display: block; width: 38px; height: 4px; margin-bottom: 12px; border-radius: 99px; background: var(--cyan); box-shadow: 6px 2px var(--accent); }
+  body { margin: 0; min-height: 100vh; font: 15px/1.45 Arial, system-ui, sans-serif; color: var(--text); background: var(--bg); }
+  .wrap { width: min(1100px, 100% - 32px); margin: auto; padding: 22px 0 52px; }
+  .masthead { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -.035em; }
+  .brand-mark { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 3px; border-radius: 10px; background: #111115; }
+  .brand-mark i { display: block; width: 4px; border-radius: 3px; }
+  .brand-mark i:nth-child(1) { height: 11px; background: #25f4ee; }
+  .brand-mark i:nth-child(2) { height: 20px; background: #fff; }
+  .brand-mark i:nth-child(3) { height: 15px; background: #fe2c55; }
+  .hero { padding: clamp(18px, 4vw, 32px); margin-bottom: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: inset 4px 0 var(--accent); }
+  h1 { font-size: clamp(29px, 5vw, 46px); font-weight: 850; line-height: 1.05; letter-spacing: -.05em; margin: 0 0 10px; }
+  .source { display: inline-block; color: var(--accent); font-size: 13px; font-weight: 700; margin: 0 0 7px; text-decoration: none; }
+  a.source:hover { text-decoration: underline; }
   h2 { font-size: 17px; margin: 0; padding: 18px; }
   .status { margin: 0; color: var(--muted); font-size: 14px; }
   .filters { display: grid; gap: 10px; margin-bottom: 16px; }
   .choices { display: flex; flex-wrap: wrap; gap: 6px; }
   .choices button { border: 1px solid var(--line); border-radius: 12px; padding: 9px 13px; min-height: 42px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
-  .choices button[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .choices button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 750; }
+  #session button[aria-pressed="true"] { box-shadow: inset 0 -3px #fe2c55; }
   .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .date-choices { flex-wrap: nowrap; overflow-x: auto; padding: 3px; }
   .date-choices button { flex: none; min-width: 108px; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 55px; font-variant-numeric: tabular-nums; }
@@ -76,13 +85,15 @@
 </head>
 <body>
 <main class="wrap">
-  <header>
-    <div>
-      <h1>Bảng xếp hạng tap TikTok LIVE</h1>
-      <p class="status" id="status" role="status">Đang tải kết quả LIVE…</p>
-    </div>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Bảng tap LIVE</div>
     <button id="theme" type="button" aria-label="Bật giao diện tối" title="Bật giao diện tối"><span aria-hidden="true">☾</span></button>
   </header>
+  <section class="hero" aria-labelledby="page-title">
+    <a class="source" href="https://www.tiktok.com/@charming.fox71/live" target="_blank" rel="noopener">@charming.fox71 ↗</a>
+    <h1 id="page-title">Xếp hạng lượt tap</h1>
+    <p class="status" id="status" role="status">Đang tải số liệu…</p>
+  </section>
 
   <div class="filters">
     <div class="choices date-choices" id="date" role="group" aria-label="Ngày theo giờ Việt Nam"><button type="button" data-value="" aria-pressed="true">Hôm nay</button></div>
@@ -98,7 +109,7 @@
   </p>
   <div class="details">
     <section class="panel" aria-labelledby="ranking">
-      <h2 id="ranking">Người tap nhiều nhất</h2>
+      <h2 id="ranking">Bảng xếp hạng</h2>
       <div class="table-scroll">
         <table aria-labelledby="ranking">
           <thead><tr><th scope="col">#</th><th scope="col">ID</th><th scope="col">Tên</th><th scope="col">Tap</th></tr></thead>
@@ -158,7 +169,7 @@
       const tr = document.createElement('tr');
       const td = document.createElement('td');
       td.colSpan = 4;
-      td.textContent = 'Chưa ghi nhận ai tap trong phiên này.';
+      td.textContent = 'Chưa có lượt tap trong mục này.';
       tr.appendChild(td);
       tbody.appendChild(tr);
     } else {
