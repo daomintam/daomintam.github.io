@@ -31,9 +31,14 @@
   h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.1; letter-spacing: -.045em; margin: 0 0 12px; }
   h2 { font-size: 17px; margin: 0; padding: 18px; }
   .status { margin: 0; color: var(--muted); font-size: 14px; }
-  .filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-  .filters label { flex: 1 1 180px; font-size: 13px; color: var(--muted); }
-  .filters select { display: block; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
+  .filters { display: grid; gap: 10px; margin-bottom: 16px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .choices button { border: 1px solid var(--line); border-radius: 12px; padding: 9px 13px; min-height: 42px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+  .choices button[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .date-choices { flex-wrap: nowrap; overflow-x: auto; padding: 3px; }
+  .date-choices button { flex: none; }
+  .tap-time { display: inline-block; margin-right: 8px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #theme { flex: none; width: 48px; height: 48px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: 25px; cursor: pointer; box-shadow: var(--shadow); }
   #theme:hover { background: var(--soft); }
   #theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -74,11 +79,11 @@
   </header>
 
   <div class="filters">
-    <label>Khoảng thời gian <select id="session">
-      <option value="">Tổng hai phiên thử</option>
-      <option value="1">Phiên 1 · @lorealparis_vn</option>
-      <option value="2">Phiên 2 · @3ce_vietnam</option>
-    </select></label>
+    <div class="choices" id="session" role="group" aria-label="Chọn phiên">
+      <button type="button" data-value="" aria-pressed="true">Tổng hai phiên thử</button>
+      <button type="button" data-value="1" aria-pressed="false">Phiên 1 · @lorealparis_vn</button>
+      <button type="button" data-value="2" aria-pressed="false">Phiên 2 · @3ce_vietnam</button>
+    </div>
   </div>
   <div class="cards">
     <div class="card"><div class="label">Tap ghi nhận</div><div class="value" id="counted">0</div></div>
@@ -151,10 +156,35 @@
     }
 
     $('recent').replaceChildren();
-    [...s.recent].reverse().forEach((line) => {
+    [...s.recent].reverse().forEach(event => {
       const div = document.createElement('div');
-      div.textContent = line;
+      if (typeof event === 'string') {
+        div.textContent = event;
+      } else {
+        const time = document.createElement('time');
+        const date = new Date(event.time);
+        time.className = 'tap-time';
+        time.dateTime = date.toISOString();
+        time.textContent = tapClock.format(date);
+        div.append(time, document.createTextNode(event.text));
+      }
       $('recent').appendChild(div);
+    });
+  }
+
+  const tapClock = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const filters = { session: '' };
+
+  for (const field of Object.keys(filters)) {
+    const group = $(field);
+    group.addEventListener('click', event => {
+      const button = event.target.closest('button[data-value]');
+      if (!button || button.dataset.value === filters[field]) return;
+      filters[field] = button.dataset.value;
+      for (const choice of group.querySelectorAll('button')) {
+        choice.setAttribute('aria-pressed', String(choice === button));
+      }
+      refresh();
     });
   }
 
@@ -162,7 +192,7 @@
   async function refresh() {
     const id = ++requestId;
     const url = new URL('https://responding-resolved-madrid-folding.trycloudflare.com/snapshot');
-    url.searchParams.set('session', $('session').value);
+    url.searchParams.set('session', filters.session);
     try {
       const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error('Feed unavailable');
@@ -174,7 +204,6 @@
       if (id === requestId) setTimeout(() => { if (id === requestId) refresh(); }, 3000);
     }
   }
-  $('session').addEventListener('change', refresh);
   refresh();
 </script>
 </body>
