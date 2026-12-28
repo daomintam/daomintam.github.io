@@ -14,28 +14,21 @@
 <style>
   :root {
     color-scheme: light;
-    --bg: #f7f7f8; --surface: #fff; --soft: #fff0f3; --line: #e4e4e8;
-    --text: #16161b; --muted: #595962; --accent: #b81745;
-    --cyan: #008482; --shadow: 0 8px 24px #15151b0a;
+    --bg: #f7f8fa; --surface: #fff; --soft: #edf2f7; --line: #e0e5eb;
+    --text: #19212d; --muted: #566373; --accent: #315b80;
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0d0d0f; --surface: #17171b; --soft: #2a1921; --line: #35353c;
-    --text: #f7f7fa; --muted: #bdbdc7; --accent: #ff7598;
-    --cyan: #4de0da; --shadow: 0 8px 24px #0004;
+    --bg: #101216; --surface: #181b21; --soft: #202a35; --line: #303742;
+    --text: #edf1f6; --muted: #b1bbc8; --accent: #a3c6e6;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; font: 15px/1.45 Arial, system-ui, sans-serif; color: var(--text); background: var(--bg); }
+  body { margin: 0; min-height: 100vh; font: 15px/1.5 system-ui, sans-serif; color: var(--text); background: var(--bg); }
   .wrap { width: min(1100px, 100% - 32px); margin: auto; padding: 22px 0 52px; }
-  .masthead { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -.035em; }
-  .brand-mark { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 3px; border-radius: 10px; background: #111115; }
-  .brand-mark i { display: block; width: 4px; border-radius: 3px; }
-  .brand-mark i:nth-child(1) { height: 11px; background: #25f4ee; }
-  .brand-mark i:nth-child(2) { height: 20px; background: #fff; }
-  .brand-mark i:nth-child(3) { height: 15px; background: #fe2c55; }
-  .hero { padding: clamp(18px, 4vw, 32px); margin-bottom: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: inset 4px 0 var(--accent); }
-  h1 { font-size: clamp(29px, 5vw, 46px); font-weight: 850; line-height: 1.05; letter-spacing: -.05em; margin: 0 0 10px; }
+  .masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .brand { font-size: 13px; color: var(--muted); font-weight: 650; }
+  .hero { margin-bottom: 20px; }
+  h1 { font-size: clamp(26px, 5vw, 36px); font-weight: 720; line-height: 1.15; letter-spacing: -.035em; margin: 0 0 7px; }
   .source { display: inline-block; color: var(--accent); font-size: 13px; font-weight: 700; margin: 0 0 7px; text-decoration: none; }
   a.source:hover { text-decoration: underline; }
   h2 { font-size: 17px; margin: 0; padding: 18px; }
@@ -43,13 +36,12 @@
   .filters { display: grid; gap: 10px; margin-bottom: 16px; }
   .choices { display: flex; flex-wrap: wrap; gap: 6px; }
   .choices button { border: 1px solid var(--line); border-radius: 12px; padding: 9px 13px; min-height: 42px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
-  .choices button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 750; }
-  #session button[aria-pressed="true"] { box-shadow: inset 0 -3px #fe2c55; }
+  .choices button[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
   .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .date-choices { flex-wrap: nowrap; overflow-x: auto; padding: 3px; }
   .date-choices button { flex: none; }
   #session { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  #session button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 52px; padding: 8px; border-radius: 14px; box-shadow: var(--shadow); font-weight: 700; white-space: nowrap; }
+  #session button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 52px; padding: 8px; border-radius: 10px; font-weight: 650; white-space: nowrap; }
   .summary { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 16px; color: var(--muted); font-size: 14px; }
   .summary strong { color: var(--text); font-variant-numeric: tabular-nums; }
   .live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ce4053; }
@@ -59,13 +51,13 @@
     #session button { padding-inline: 10px; }
   }
   .tap-time { display: inline-block; margin-right: 8px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #theme { flex: none; width: 48px; height: 48px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: 25px; cursor: pointer; box-shadow: var(--shadow); }
+  #theme { flex: none; width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 22px; cursor: pointer; }
   #theme:hover { background: var(--soft); }
   #theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .details { display: grid; gap: 14px; }
   .details { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
-  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
-  .table-scroll { overflow-x: auto; border-radius: 0 0 18px 18px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .table-scroll { overflow-x: auto; border-radius: 0 0 12px 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { padding: 11px 14px; text-align: left; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
   th { color: var(--muted); background: var(--soft); font-size: 12px; }
@@ -85,12 +77,12 @@
 <body>
 <main class="wrap">
   <header class="masthead">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Bảng tap LIVE</div>
+    <div class="brand">Thống kê TikTok LIVE</div>
     <button id="theme" type="button" aria-label="Bật giao diện tối" title="Bật giao diện tối"><span aria-hidden="true">☾</span></button>
   </header>
   <section class="hero" aria-labelledby="page-title">
+<h1 id="page-title">So sánh hai phiên</h1>
     <span class="source">TikTok LIVE · Bản thử</span>
-    <h1 id="page-title">So sánh hai phiên</h1>
     <p class="status" id="status" role="status">Đang tải số liệu…</p>
   </section>
 
