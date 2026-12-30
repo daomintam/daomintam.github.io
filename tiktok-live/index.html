@@ -252,6 +252,7 @@
 
   let requestId = 0;
   let savedSnapshot;
+  const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
   async function showSavedSnapshot(id) {
     try {
       if (!savedSnapshot) {
@@ -260,15 +261,28 @@
         savedSnapshot = await response.json();
       }
       if (id !== requestId) return;
+      const today = calendar.format();
+      const date = filters.date || today;
+      const savedDate = savedSnapshot.data.total.date;
       const view = savedSnapshot.data[filters.session || 'total'];
-      if (!view || (filters.date && filters.date !== view.date)) return;
-      render({ ...view, connected: false, dates: [view.date] });
+      const hasData = view && date === view.date;
+      render({
+        ...(hasData ? view : { rows: [], recent: [], tapperCount: 0, counted: 0 }),
+        today, date, connected: false, dates: [savedDate],
+      });
       showLive(1, null);
       showLive(2, null);
       const saved = new Intl.DateTimeFormat('vi-VN', {
         timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'medium',
       }).format(new Date(savedSnapshot.savedAt));
-      $('status').textContent = 'Dữ liệu đã lưu lúc ' + saved + ' (giờ Việt Nam) · Đang kết nối lại LIVE';
+      if (hasData) {
+        $('status').textContent = 'Dữ liệu đã lưu lúc ' + saved + ' (giờ Việt Nam) · Đang kết nối lại LIVE';
+      } else {
+        $('counted').textContent = '—';
+        $('tapperCount').textContent = '—';
+        $('rows').querySelector('td').textContent = 'Chưa có dữ liệu đã lưu cho ngày này.';
+        $('status').textContent = 'Chưa lấy được số liệu ngày này · Đang kết nối lại LIVE';
+      }
     } catch {
       // Keep the connection message when the saved snapshot is unavailable.
     }
@@ -277,7 +291,7 @@
     const id = ++requestId;
     try {
       const url = new URL('https://integration-stroke-faculty-klein.trycloudflare.com/snapshot');
-      url.searchParams.set('date', filters.date);
+      url.searchParams.set('date', filters.date || calendar.format());
       url.searchParams.set('session', filters.session);
       const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error('Feed unavailable');
@@ -294,6 +308,7 @@
       if (id === requestId) setTimeout(() => { if (id === requestId) refresh(); }, 3000);
     }
   }
+  updateDates(calendar.format(), []);
   refresh();
 </script>
 </body>
