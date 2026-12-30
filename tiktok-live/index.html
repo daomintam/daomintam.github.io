@@ -232,6 +232,28 @@
   }
 
   let requestId = 0;
+  let savedSnapshot;
+  async function showSavedSnapshot(id) {
+    try {
+      if (!savedSnapshot) {
+        const response = await fetch('./snapshot.json');
+        if (!response.ok) return;
+        savedSnapshot = await response.json();
+      }
+      if (id !== requestId) return;
+      const view = savedSnapshot.data[filters.session || 'total'];
+      if (!view || (filters.date && filters.date !== view.date)) return;
+      render({ ...view, connected: false, dates: [view.date] });
+      showLive(1, null);
+      showLive(2, null);
+      const saved = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'medium',
+      }).format(new Date(savedSnapshot.savedAt));
+      $('status').textContent = 'Dữ liệu đã lưu lúc ' + saved + ' (giờ Việt Nam) · Đang kết nối lại LIVE';
+    } catch {
+      // Keep the connection message when the saved snapshot is unavailable.
+    }
+  }
   async function refresh() {
     const id = ++requestId;
     try {
@@ -247,6 +269,7 @@
         showLive(1, null);
         showLive(2, null);
         $('status').textContent = 'Mất kết nối với máy theo dõi. Đang thử lại…';
+        await showSavedSnapshot(id);
       }
     } finally {
       if (id === requestId) setTimeout(() => { if (id === requestId) refresh(); }, 3000);
