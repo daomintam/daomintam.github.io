@@ -138,6 +138,7 @@
 
   function showLive(session, live) {
     const dot = $('dot' + session);
+    if (!dot) return;
     dot.dataset.live = String(live);
     const label = live == null ? 'Mất kết nối' : live ? 'Đang LIVE' : 'Không LIVE';
     dot.setAttribute('aria-label', label);
@@ -145,11 +146,29 @@
   }
 
   function render(s) {
-    showLive(1, s.connected && s.activeSession === 1);
-    showLive(2, s.connected && s.activeSession === 2);
-    const status = s.date !== s.today ? 'Đang xem lịch sử' :
-      !s.activeSession ? 'Ngoài giờ theo dõi' :
-      s.connected ? 'Đang ghi nhận phiên ' + s.activeSession : 'Đang chờ @charming.fox71 LIVE';
+    const visibleSessions = [1, 2, ...(s.sessions || []).filter(session => session > 2)];
+    for (const button of $('session').querySelectorAll('button[data-extra-session]')) {
+      if (!visibleSessions.includes(Number(button.dataset.value))) button.remove();
+    }
+    for (const session of visibleSessions) {
+      if (!$('dot' + session)) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.value = String(session);
+        button.dataset.extraSession = '';
+        button.setAttribute('aria-pressed', String(button.dataset.value === filters.session));
+        const dot = document.createElement('span');
+        dot.className = 'live-dot';
+        dot.id = 'dot' + session;
+        dot.setAttribute('role', 'img');
+        button.append('Phiên ' + session, dot);
+        $('session').appendChild(button);
+      }
+      showLive(session, s.connected && s.date === (s.liveDate || s.today) && s.activeSession === session);
+    }
+    const status = s.connected && s.date === (s.liveDate || s.today)
+      ? 'Đang ghi nhận phiên ' + s.activeSession
+      : s.date !== s.today ? 'Đang xem lịch sử' : 'Đang chờ @charming.fox71 LIVE';
     $('status').textContent = status;
     updateDates(s.today, s.dates);
     $('tapperCount').textContent = fmt(s.tapperCount);
