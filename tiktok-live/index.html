@@ -263,20 +263,21 @@
       if (id !== requestId) return;
       const today = calendar.format();
       const date = filters.date || today;
-      const savedDate = savedSnapshot.data.total.date;
-      const view = savedSnapshot.data[filters.session || 'total'];
+      const byDate = savedSnapshot.byDate || { [savedSnapshot.data.total.date]: savedSnapshot };
+      const saved = byDate[date];
+      const view = saved?.data[filters.session || 'total'];
       const hasData = view && date === view.date;
       render({
         ...(hasData ? view : { rows: [], recent: [], tapperCount: 0, counted: 0 }),
-        today, date, connected: false, dates: [savedDate],
+        today, date, connected: false, dates: Object.keys(byDate).sort().reverse(),
       });
       showLive(1, null);
       showLive(2, null);
-      const saved = new Intl.DateTimeFormat('vi-VN', {
-        timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'medium',
-      }).format(new Date(savedSnapshot.savedAt));
       if (hasData) {
-        $('status').textContent = 'Dữ liệu đã lưu lúc ' + saved + ' (giờ Việt Nam) · Đang kết nối lại LIVE';
+        const savedTime = new Intl.DateTimeFormat('vi-VN', {
+          timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'medium',
+        }).format(new Date(saved.savedAt));
+        $('status').textContent = 'Dữ liệu đã lưu lúc ' + savedTime + ' (giờ Việt Nam) · Đang kết nối lại LIVE';
       } else {
         $('counted').textContent = '—';
         $('tapperCount').textContent = '—';
