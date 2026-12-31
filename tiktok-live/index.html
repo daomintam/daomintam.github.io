@@ -252,6 +252,19 @@
 
   let requestId = 0;
   let savedSnapshot;
+  const received = new Map();
+  const viewKey = (date, session) => 'fox-live-view:' + date + ':' + (session || 'total');
+  function rememberView(data, session) {
+    const key = viewKey(data.date, session);
+    const entry = { savedAt: new Date().toISOString(), view: data };
+    received.set(key, entry);
+    try { localStorage.setItem(key, JSON.stringify(entry)); } catch {}
+  }
+  function lastReceived(date, session) {
+    const key = viewKey(date, session);
+    if (received.has(key)) return received.get(key);
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  }
   const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
   async function showSavedSnapshot(id) {
     try {
@@ -264,8 +277,11 @@
       const today = calendar.format();
       const date = filters.date || today;
       const byDate = savedSnapshot.byDate || { [savedSnapshot.data.total.date]: savedSnapshot };
-      const saved = byDate[date];
-      const view = saved?.data[filters.session || 'total'];
+      const published = byDate[date];
+      const last = lastReceived(date, filters.session);
+      const useLast = last?.view?.date === date && (!published || last.savedAt > new Date(published.savedAt).toISOString());
+      const saved = useLast ? last : published;
+      const view = useLast ? last.view : published?.data[filters.session || 'total'];
       const hasData = view && date === view.date;
       render({
         ...(hasData ? view : { rows: [], recent: [], tapperCount: 0, counted: 0 }),
@@ -297,7 +313,10 @@
       const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error('Feed unavailable');
       const data = await response.json();
-      if (id === requestId) render(data);
+      if (id === requestId) {
+        rememberView(data, filters.session);
+        render(data);
+      }
     } catch {
       if (id === requestId) {
         showLive(1, null);
