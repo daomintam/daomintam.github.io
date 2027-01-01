@@ -269,6 +269,20 @@
   }
 
   let requestId = 0;
+  let liveEndpoint = 'https://ons-easter-seventh-loving.trycloudflare.com/snapshot';
+  let endpointCheckedAt = 0;
+  async function getLiveEndpoint() {
+    if (Date.now() - endpointCheckedAt < 10000) return liveEndpoint;
+    endpointCheckedAt = Date.now();
+    try {
+      const response = await fetch('./feed.json', { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+      if (response.ok) {
+        const { endpoint } = await response.json();
+        if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/snapshot$/.test(endpoint)) liveEndpoint = endpoint;
+      }
+    } catch {}
+    return liveEndpoint;
+  }
   let savedSnapshot;
   const received = new Map();
   const viewKey = (date, session) => 'fox-live-view:' + date + ':' + (session || 'total');
@@ -325,7 +339,7 @@
   async function refresh() {
     const id = ++requestId;
     try {
-      const url = new URL('https://ons-easter-seventh-loving.trycloudflare.com/snapshot');
+      const url = new URL(await getLiveEndpoint());
       url.searchParams.set('date', filters.date || calendar.format());
       url.searchParams.set('session', filters.session);
       const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
