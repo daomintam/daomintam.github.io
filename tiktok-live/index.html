@@ -275,7 +275,8 @@
     if (Date.now() - endpointCheckedAt < 10000) return liveEndpoint;
     endpointCheckedAt = Date.now();
     try {
-      const response = await fetch('./feed.json', { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+      const revision = Math.floor(endpointCheckedAt / 10000);
+      const response = await fetch('./feed.json?v=' + revision, { cache: 'no-store', signal: AbortSignal.timeout(2500) });
       if (response.ok) {
         const { endpoint } = await response.json();
         if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/snapshot$/.test(endpoint)) liveEndpoint = endpoint;
