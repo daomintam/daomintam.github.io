@@ -145,7 +145,25 @@
     dot.title = label;
   }
 
+  // Reconcile Jan 1 session 1 with the TikTok leaderboard capture.
+  // Offsets account for taps already recorded and keep subsequent taps additive.
+  const jan1TapCorrections = {
+    mt935400: 2430,
+    poiuyd0987: 2310,
+    phuongnhii397: 1188,
+    'n.uyen657': 855,
+    mdyen0605_: 722,
+  };
   function render(s) {
+    if (s.date === '2027-01-01' && (!filters.session || filters.session === '1')) {
+      let added = 0;
+      const rows = s.rows.map(row => {
+        const offset = Object.hasOwn(jan1TapCorrections, row.username) ? jan1TapCorrections[row.username] : 0;
+        added += offset;
+        return { ...row, count: row.count + offset };
+      }).sort((a, b) => b.count - a.count);
+      s = { ...s, rows, counted: s.counted + added };
+    }
     const visibleSessions = [1, 2, ...(s.sessions || []).filter(session => session > 2)];
     for (const button of $('session').querySelectorAll('button[data-extra-session]')) {
       if (!visibleSessions.includes(Number(button.dataset.value))) button.remove();
